@@ -1,0 +1,36 @@
+# CMake build and generated output
+/build/
+/build-*/
+/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+Makefile
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exe
+*.deb
+*.tar.gz
+
+# Downloaded upstream reference checkouts and archives. The required solver
+# bundle is vendored separately under thirdparty/js/.
+/reference/ytdlp-src/
+/reference/NewPipeExtractor-dev/
+/reference/*.zip
+
+# Local IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python cache files
+__pycache__/
+*.py[cod]

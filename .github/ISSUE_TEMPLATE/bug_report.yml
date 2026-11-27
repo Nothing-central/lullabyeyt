@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible problem in LullabyeYT.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please search existing issues first. Do not include cookies, account data, or private URLs."
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include the observed result and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Build version ...\n2. Call ...\n3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LullabyeYT version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux x86_64
+        - Windows x86_64
+        - macOS arm64
+        - Android arm64-v8a
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or response sample
+      description: Redact tokens and personal data. A small JSON response sample is helpful for parser issues.
+      render: text
