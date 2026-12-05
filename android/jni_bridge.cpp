@@ -166,6 +166,25 @@ void lby_free(const char* ptr) {
 #if __has_include(<jni.h>)
 #include <jni.h>
 
+namespace {
+
+std::string fromJavaString(JNIEnv* env, jstring value) {
+    if (!value) return {};
+    const char* chars = env->GetStringUTFChars(value, nullptr);
+    if (!chars) return {};
+    std::string result(chars);
+    env->ReleaseStringUTFChars(value, chars);
+    return result;
+}
+
+jstring toJavaStringAndFree(JNIEnv* env, const char* value) {
+    jstring result = env->NewStringUTF(value ? value : "");
+    lby_free(value);
+    return result;
+}
+
+} // namespace
+
 extern "C" {
 
 JNIEXPORT jint JNICALL
@@ -246,6 +265,73 @@ Java_com_lullabye_Lullabye_lbyGetCaptions(JNIEnv* env, jobject /*thiz*/, jstring
     jstring jres = env->NewStringUTF(res ? res : "");
     lby_free(res);
     return jres;
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyGetStreams(JNIEnv* env, jobject /*thiz*/, jstring video_id, jstring po_token) {
+    const std::string vid = fromJavaString(env, video_id);
+    const std::string token = fromJavaString(env, po_token);
+    return toJavaStringAndFree(env, lby_get_streams(vid.c_str(), token.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbySolveChallenges(JNIEnv* env, jobject /*thiz*/, jstring player_js,
+                                              jstring sig_challenges_json, jstring n_challenges_json) {
+    const std::string player = fromJavaString(env, player_js);
+    const std::string sigs = fromJavaString(env, sig_challenges_json);
+    const std::string ns = fromJavaString(env, n_challenges_json);
+    return toJavaStringAndFree(env, lby_solve_challenges(player.c_str(), sigs.c_str(), ns.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyPlayerJsVersion(JNIEnv* env, jobject /*thiz*/) {
+    return toJavaStringAndFree(env, lby_player_js_version());
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyGetTrending(JNIEnv* env, jobject /*thiz*/, jstring cont_token) {
+    const std::string cont = fromJavaString(env, cont_token);
+    return toJavaStringAndFree(env, lby_get_trending(cont.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyGetChannel(JNIEnv* env, jobject /*thiz*/, jstring channel_id, jstring cont_token) {
+    const std::string channel = fromJavaString(env, channel_id);
+    const std::string cont = fromJavaString(env, cont_token);
+    return toJavaStringAndFree(env, lby_get_channel(channel.c_str(), cont.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbySearchChannel(JNIEnv* env, jobject /*thiz*/, jstring channel_id,
+                                            jstring query, jstring cont_token) {
+    const std::string channel = fromJavaString(env, channel_id);
+    const std::string search_query = fromJavaString(env, query);
+    const std::string cont = fromJavaString(env, cont_token);
+    return toJavaStringAndFree(env, lby_search_channel(channel.c_str(), search_query.c_str(), cont.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyGetShorts(JNIEnv* env, jobject /*thiz*/, jstring channel_id, jstring cont_token) {
+    const std::string channel = fromJavaString(env, channel_id);
+    const std::string cont = fromJavaString(env, cont_token);
+    return toJavaStringAndFree(env, lby_get_shorts(channel.c_str(), cont.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyGetPlaylistUrl(JNIEnv* env, jobject /*thiz*/, jstring url, jstring page_token) {
+    const std::string playlist_url = fromJavaString(env, url);
+    const std::string page = fromJavaString(env, page_token);
+    return toJavaStringAndFree(env, lby_get_playlist_url(playlist_url.c_str(), page.c_str()));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_lullabye_Lullabye_lbyDownloadPlaylist(JNIEnv* env, jobject /*thiz*/, jstring url,
+                                                jstring quality, jstring out_dir, jint max_items) {
+    const std::string playlist_url = fromJavaString(env, url);
+    const std::string download_quality = fromJavaString(env, quality);
+    const std::string directory = fromJavaString(env, out_dir);
+    return toJavaStringAndFree(env, lby_download_playlist(
+        playlist_url.c_str(), download_quality.c_str(), directory.c_str(), max_items));
 }
 
 } // extern "C"
