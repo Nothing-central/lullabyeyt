@@ -113,7 +113,7 @@ JsSolver::solve(player_js, ciphers, n_values)
 | Windows | `lullabyeyt.dll` + `lullabyeyt.lib` | `LoadLibrary` + `GetProcAddress`, or link at build time |
 | macOS arm64 | `liblullabyeyt.dylib` | Link from a native macOS application |
 
-Android releases currently target **arm64-v8a only**. The release workflow publishes four platform archives for Linux x86_64, Windows x86_64, macOS arm64, and Android arm64-v8a. Create and push a version tag such as `v1.0.0` to build and publish a GitHub Release.
+Android releases include **arm64-v8a** for devices and **x86_64** for Android emulators. Linux x86_64, Windows x86_64, and macOS arm64 builds are also published. Push a version tag such as `v1.0.0` to build every target and publish both per-platform archives and a combined bundle on GitHub Releases.
 
 ---
 
@@ -176,21 +176,20 @@ Output: `build-win/lullabyeyt.dll`, `build-win/lullabyeyt.lib`
 
 ### Android (NDK cross-compile)
 
-Requires NDK 27+.
+Requires NDK 27+, Python 3, and vcpkg with the Android curl dependency installed. Set `VCPKG_ROOT` and `ANDROID_NDK_HOME` to your local installations.
 
 ```sh
-cmake -S . -B build-android \
-  -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
-  -DANDROID_ABI=arm64-v8a \
-  -DANDROID_PLATFORM=android-26 \
+"$VCPKG_ROOT/vcpkg" install curl:arm64-android
+cmake -S android -B build-android \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+  -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+  -DVCPKG_TARGET_TRIPLET=arm64-android \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
   -DCMAKE_BUILD_TYPE=Release
-cmake --build build-android -j4
+cmake --build build-android --parallel 2
 ```
 
-Output: `build-android/liblullabyeyt.so` (ELF64 ARM aarch64)
-
-> [!IMPORTANT]
-> The Android build requires a pre-built `libcurl` for `aarch64-linux-android26`. Build it with the NDK toolchain and point CMake at it via `CURL_ROOT`.
+Output: `build-android/liblullabyeyt.so` (ARM64 Android shared library). For the x86_64 emulator, install `curl:x64-android` and use `-DVCPKG_TARGET_TRIPLET=x64-android -DANDROID_ABI=x86_64`.
 
 ---
 

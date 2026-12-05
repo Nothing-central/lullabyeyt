@@ -82,15 +82,17 @@ LD_LIBRARY_PATH=./build ./your-app
 Cross-compile with the Android NDK toolchain and copy `liblullabyeyt.so` into your app's `app/src/main/jniLibs/<abi>/`:
 
 ```bash
-cmake -B build-android \
-  -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK/build/cmake/android.toolchain.cmake \
-  -DANDROID_ABI=arm64-v8a \
-  -DANDROID_PLATFORM=android-24 \
+"$VCPKG_ROOT/vcpkg" install curl:arm64-android
+cmake -S android -B build-android \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+  -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+  -DVCPKG_TARGET_TRIPLET=arm64-android \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
   -DCMAKE_BUILD_TYPE=Release
-cmake --build build-android -j$(nproc)
+cmake --build build-android --parallel 2
 ```
 
-Load it in Kotlin/Java with `System.loadLibrary("lullabyeyt")`.
+The x86_64 Android emulator build uses `curl:x64-android`, `-DVCPKG_TARGET_TRIPLET=x64-android`, and `-DANDROID_ABI=x86_64`. Copy the resulting library into `app/src/main/jniLibs/<abi>/` and load it in Kotlin/Java with `System.loadLibrary("lullabyeyt")`.
 
 ---
 

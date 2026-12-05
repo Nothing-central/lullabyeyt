@@ -23,7 +23,7 @@ namespace lby {
 enum class ClientProfile {
     WEB,
     IOS,
-    ANDROID
+    ANDROID_APP
 };
 
 // Opaque result from every InnerTube call

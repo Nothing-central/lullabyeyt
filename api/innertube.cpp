@@ -119,7 +119,7 @@ std::string InnerTubeClient::buildContext(ClientProfile profile) const {
         ctx["client"]["osName"]        = config::IOS_OS_NAME;
         ctx["client"]["osVersion"]     = config::IOS_OS_VERSION;
         ctx["client"]["userAgent"]     = config::IOS_USER_AGENT;
-    } else if (profile == ClientProfile::ANDROID) {
+    } else if (profile == ClientProfile::ANDROID_APP) {
         ctx["client"]["hl"]               = config::HL;
         ctx["client"]["gl"]               = config::GL;
         ctx["client"]["clientName"]       = config::ANDROID_CLIENT_NAME;
@@ -149,7 +149,7 @@ std::string InnerTubeClient::buildContext(ClientProfile profile) const {
 std::string InnerTubeClient::userAgentFor(ClientProfile profile) const {
     switch (profile) {
         case ClientProfile::IOS:     return config::IOS_USER_AGENT;
-        case ClientProfile::ANDROID: return config::ANDROID_USER_AGENT;
+        case ClientProfile::ANDROID_APP: return config::ANDROID_USER_AGENT;
         default:                     return config::USER_AGENT;
     }
 }
@@ -302,7 +302,7 @@ HttpResult InnerTubeClient::playerPlaybackAndroid(const std::string& video_id) c
     body["videoId"]        = video_id;
     body["contentCheckOk"] = true;
     body["racyCheckOk"]    = true;
-    return postImpl(endpoints::PLAYER, body.dump(), ClientProfile::ANDROID);
+    return postImpl(endpoints::PLAYER, body.dump(), ClientProfile::ANDROID_APP);
 }
 
 HttpResult InnerTubeClient::browse(const std::string& browse_id,
